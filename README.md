@@ -27,11 +27,11 @@ npm start
 
 | ディレクトリ | 管理するもの |
 | --- | --- |
-| `src/` | 実際の処理・業務ルール |
+| `src/` | 処理・業務ルール |
 | `tests/` | 期待する振る舞い |
-| `decisions/` | 設計判断とその理由 (ADR) |
-| `api/` | APIの契約 (OpenAPI) |
-| `README.md` | 開発・運用の入口 |
+| `decisions/` | ADR |
+| `api/` | API定義 |
+| `README.md` | 開発・運用に関するドキュメント |
 
 `src/` の内訳:
 
