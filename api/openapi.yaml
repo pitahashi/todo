@@ -1,0 +1,149 @@
+openapi: 3.1.0
+info:
+  title: TODO API
+  version: 1.0.0
+  description: TODOリストのCRUD API。データはサーバー上のJSONファイルに保存される。
+servers:
+  - url: http://localhost:3000
+paths:
+  /api/todos:
+    get:
+      operationId: listTodos
+      summary: TODO一覧を作成日時の昇順で取得する
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Todo'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    post:
+      operationId: createTodo
+      summary: TODOを追加する
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateTodoInput'
+      responses:
+        '201':
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '500':
+          $ref: '#/components/responses/InternalError'
+  /api/todos/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: string
+    patch:
+      operationId: updateTodo
+      summary: タイトル編集・完了状態の切替
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateTodoInput'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Todo'
+        '400':
+          $ref: '#/components/responses/ValidationError'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+    delete:
+      operationId: deleteTodo
+      summary: TODOを削除する
+      responses:
+        '204':
+          description: No Content
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/InternalError'
+components:
+  schemas:
+    Todo:
+      type: object
+      required: [id, title, completed, createdAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          $ref: '#/components/schemas/Title'
+        completed:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+    Title:
+      type: string
+      minLength: 1
+      maxLength: 100
+      description: 前後の空白は除去して保存される。除去後に空文字の場合は400。
+    CreateTodoInput:
+      type: object
+      required: [title]
+      properties:
+        title:
+          $ref: '#/components/schemas/Title'
+    UpdateTodoInput:
+      type: object
+      minProperties: 1
+      properties:
+        title:
+          $ref: '#/components/schemas/Title'
+        completed:
+          type: boolean
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code:
+              type: string
+              enum: [VALIDATION_ERROR, NOT_FOUND, INTERNAL_ERROR]
+            message:
+              type: string
+  responses:
+    ValidationError:
+      description: リクエストが不正
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    NotFound:
+      description: 指定IDのTODOが存在しない
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+    InternalError:
+      description: サーバー内部エラー
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
